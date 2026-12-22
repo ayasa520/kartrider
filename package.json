@@ -1,0 +1,32 @@
+{
+  "name": "solar-gt",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node tools/build.mjs --serve",
+    "build": "node tools/build.mjs",
+    "build:pages": "node tools/build.mjs --pages",
+    "weights": "node tools/policy.mjs pulse",
+    "tracks": "node tools/extract.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node tools/test.mjs",
+    "preview": "node tools/serve.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:geometry": "node tests/geometry.mjs",
+    "test:sky": "node tools/survey.mjs sky",
+    "test:laps": "node tests/laps.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.3",
+    "three": "0.178.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.0",
+    "@types/three": "0.178.0",
+    "esbuild": "0.28.2",
+    "pako": "2.1.0",
+    "playwright": "1.66.1",
+    "typescript": "6.0.3"
+  }
+}

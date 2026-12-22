@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-lite/
+.cache/
+.playwright-cli/
+*.log
+.DS_Store
+dist-pages/
+/*.zip
+/docs/

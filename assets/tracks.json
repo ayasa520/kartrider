@@ -1,0 +1,162 @@
+[
+  {
+    "id": "village_R01",
+    "title": "高速公路",
+    "region": "城镇",
+    "laps": 2,
+    "distance": 3455,
+    "difficulty": 2,
+    "triangles": 2997,
+    "sections": 61
+  },
+  {
+    "id": "village_I03",
+    "title": "环道",
+    "region": "城镇",
+    "laps": 3,
+    "distance": 2221,
+    "difficulty": 1,
+    "triangles": 2961,
+    "sections": 17
+  },
+  {
+    "id": "village_I04",
+    "title": "运河",
+    "region": "城镇",
+    "laps": 3,
+    "distance": 1667,
+    "difficulty": 1,
+    "triangles": 5148,
+    "sections": 25
+  },
+  {
+    "id": "village_I02",
+    "title": "手指",
+    "region": "城镇",
+    "laps": 3,
+    "distance": 2033,
+    "difficulty": 3,
+    "triangles": 2118,
+    "sections": 57
+  },
+  {
+    "id": "village_R02",
+    "title": "手指2",
+    "region": "城镇",
+    "laps": 2,
+    "distance": 3973,
+    "difficulty": 4,
+    "triangles": 4119,
+    "sections": 121
+  },
+  {
+    "id": "village_R08",
+    "title": "申城环道",
+    "region": "城镇",
+    "laps": 2,
+    "distance": 3573,
+    "difficulty": 3,
+    "triangles": 6944,
+    "sections": 68
+  },
+  {
+    "id": "forest_I01",
+    "title": "木桶",
+    "region": "森林",
+    "laps": 3,
+    "distance": 2047,
+    "difficulty": 1,
+    "triangles": 2714,
+    "sections": 49
+  },
+  {
+    "id": "forest_I03",
+    "title": "山谷",
+    "region": "森林",
+    "laps": 3,
+    "distance": 2405,
+    "difficulty": 1,
+    "triangles": 2497,
+    "sections": 45
+  },
+  {
+    "id": "forest_R02",
+    "title": "发夹",
+    "region": "森林",
+    "laps": 2,
+    "distance": 4669,
+    "difficulty": 4,
+    "triangles": 3752,
+    "sections": 96
+  },
+  {
+    "id": "desert_I02",
+    "title": "金字塔",
+    "region": "沙漠",
+    "laps": 3,
+    "distance": 2167,
+    "difficulty": 2,
+    "triangles": 3474,
+    "sections": 68
+  },
+  {
+    "id": "desert_I03",
+    "title": "绿洲",
+    "region": "沙漠",
+    "laps": 3,
+    "distance": 1930,
+    "difficulty": 1,
+    "triangles": 4176,
+    "sections": 27
+  },
+  {
+    "id": "ice_I03",
+    "title": "冰雪企鹅岛",
+    "region": "冰河",
+    "laps": 3,
+    "distance": 2130,
+    "difficulty": 1,
+    "triangles": 2977,
+    "sections": 25
+  },
+  {
+    "id": "ice_I05",
+    "title": "极速",
+    "region": "冰河",
+    "laps": 3,
+    "distance": 2077,
+    "difficulty": 2,
+    "triangles": 5994,
+    "sections": 30
+  },
+  {
+    "id": "ice_R04",
+    "title": "恐怖滑道",
+    "region": "冰河",
+    "laps": 2,
+    "distance": 2798,
+    "difficulty": 3,
+    "triangles": 8455,
+    "sections": 21
+  },
+  {
+    "id": "china_I04",
+    "title": "龙之竞技场",
+    "region": "龙行华夏",
+    "laps": 3,
+    "distance": 1819,
+    "difficulty": 2,
+    "triangles": 2037,
+    "sections": 28
+  },
+  {
+    "id": "china_R01",
+    "title": "龙之遗迹",
+    "region": "龙行华夏",
+    "laps": 2,
+    "distance": 3674,
+    "difficulty": 4,
+    "triangles": 4065,
+    "sections": 58
+  }
+]

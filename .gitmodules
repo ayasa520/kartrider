@@ -1,0 +1,3 @@
+[submodule "KartSim"]
+	path = KartSim
+	url = https://github.com/kbl13350/KartSim.git
