@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a1325">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="逐光公路">
+<title>逐光公路 · SOLAR GT</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath fill='%23ff2877' d='M0 0h50v50H0z'/%3E%3Cpath d='M5 36 32 8h13L18 36Z' fill='%23fff'/%3E%3Cpath d='M24 36 45 17 36 36Z' fill='%23ffdf20'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css?v=ccb3f17313cb">
+<script defer src="./game.js?v=9d4c2b995d8a"></script>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="preload" as="image" crossorigin href="./art/bay-XIDP6P4E.webp">
+</head>
+<body data-mode="home">
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="i-small" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3.1 3.1 0 1 1 5 2.4c-1.3.9-2 1-2 2.6m0 3v.15"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M4 12h17"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 5l7 7-7 7m10-14 7 7-7 7" stroke-width="3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 15 9-15 9z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1.5 7M3 4v6h6"/></symbol>
+<symbol id="i-view" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M3 21 7 3q3-1 7 1t8 0l-2 9q-4 2-7 0t-8-1"/><path d="m8 4 4 .6-1 4-4-.7zm3 4.6 4 1-1 4-4-1zm5-3 5-.3-.8 4-5 .3z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m0 4v4l3 2m3-8 2-2"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="m4 10 2.1-5h11.8l2.1 5 2 2v6H2v-6l2-2Zm0 0h16M5 18v2m14-2v2M5 14h2m10 0h2"/></symbol>
+<symbol id="i-rotate" viewBox="0 0 24 24"><path d="M8 16c-9-2-8-8 4-8 13 0 13 7 1 8m3-3-3 3 3 3"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6m-14-11h6m-3-3v6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke-width="3"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-nitro" viewBox="0 0 24 24"><path d="M11 6h7v2l1 2-4 11H5l4-11 2-2zm3-3h5m-3 0-1 3M9 13h8"/></symbol>
+<symbol id="i-drift" viewBox="0 0 24 24"><path d="M4 18q-3-4 2-8m3 11q-2-3 1-6m9-6-6 10-6-4 6-10 4-2 4 3zM11 9l6 4"/></symbol>
+<symbol id="i-mini" viewBox="0 0 24 24"><path d="M3 10 12 2l9 8v4l-9-7-9 7zm0 8 9-8 9 8v4l-9-7-9 7z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.3 4.3l2 2m11.4 11.4 2 2m0-15.4-2 2M6.3 17.7l-2 2"/></symbol>
+<symbol id="i-dynamic" viewBox="0 0 24 24"><path d="M7 12a5 5 0 1 1 7.2-5M8 1v1M2 4l1 1m-2 5h2m11-7 1-1M8 20a4 4 0 1 1 .3-8A6 6 0 0 1 20 14a3 3.1 0 0 1-1 6Z"/></symbol>
+<symbol id="i-fog" viewBox="0 0 24 24"><path d="M2 6h11m3 0h5M6 10h15M3 14h5m3 0h9M2 18h15"/></symbol>
+<symbol id="i-rain" viewBox="0 0 24 24"><path d="M5 15a4 4 0 1 1 1-8 6 6 0 0 1 12 1 4 4 0 0 1 1 7M10 14l-2 4m7-4-2 4m5 0-2 4m-5-1-.6 1M5 20l-.6 1"/></symbol>
+<symbol id="i-storm" viewBox="0 0 24 24"><path d="M5 15a4 4 0 1 1 1-8 6 6 0 0 1 12 1 4 4 0 0 1 0 7M13 10l-5 7h4l-1 6 5-9h-4Z"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11m0-11-19 11M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4-1-1-4m11 14-1-4 4-1M6 19l1-4-4-1m17-4-4-1 1-4"/></symbol>
+<symbol id="i-dusk" viewBox="0 0 24 24"><path d="M3 17h18M6 21h12M7 16a5 5 0 1 1 10 0M12 4v3M5 7l2 2m12-2-2 2M2 12l2 1m18-1-2 1"/></symbol>
+<symbol id="i-dust" viewBox="0 0 24 24"><path d="M2 8h10a3 3 0 1 0-3-3M4 12h15a3 3 0 1 0-3-3M2 16h11a3 3 0 1 1-3 3"/></symbol>
+</svg>
+<canvas id="screen" aria-label="逐光公路 3D 驾驶画面"></canvas>
+<div id="boot"><div class="logo"><i></i><strong>SOLAR</strong><b>GT</b></div><span role="status" id="bootText">正在准备车辆</span><button id="reload" class="pill" hidden>重新加载</button></div>
+<main id="app" hidden>
+  <div id="shade"></div>
+  <header id="top">
+    <div class="logo"><i></i><strong>SOLAR</strong><b>GT</b></div>
+    <button id="back" class="pill" hidden><svg><use href="#i-back"/></svg>返回</button>
+    <div class="toolbar">
+      <button id="conditions" class="pill" aria-label="选择天气" title="天气 T"><svg><use href="#i-dynamic"/></svg><span>动态天气</span></button>
+      <button class="circle audio" aria-label="切换声音"><svg><use href="#i-sound"/></svg></button>
+      <button class="circle" id="settings" aria-label="驾驶设置" title="驾驶设置"><svg><use href="#i-sliders"/></svg></button>
+      <button class="circle" id="help" aria-label="操作说明" title="操作说明"><svg><use href="#i-help"/></svg></button>
+      <button class="circle full" aria-label="全屏"><svg><use href="#i-full"/></svg><span>全屏</span></button>
+    </div>
+  </header>
+  <section id="home">
+    <div id="hero">
+      <div id="title"><div class="kicker"><span>ROAD RACING</span><i></i><b>计时挑战</b></div><h1>逐光公路</h1></div>
+      <div id="raceChoices">
+        <button id="track" aria-label="选择赛道">
+          <div class="trackInfo"><small><svg><use href="#i-flag"/></svg><span id="region"></span> <span id="stars"></span></small>
+            <strong id="trackName"></strong><span id="trackDetails"></span></div>
+          <div id="routePreview"></div><svg class="switch"><use href="#i-right"/></svg>
+        </button>
+        <div class="actions">
+          <button id="go" class="primary">开始比赛 <svg><use href="#i-arrow"/></svg></button>
+          <button id="watch" class="secondary"><svg><use href="#i-play"/></svg>AI 实跑</button>
+        </div>
+        <div id="best"><svg><use href="#i-clock"/></svg><span id="pb"></span></div>
+      </div>
+    </div>
+    <div id="tips" class="keyboard"><kbd>Enter</kbd> 开赛 <kbd>G</kbd> 车库 <kbd>M</kbd> 选图</div>
+  </section>
+  <section id="garage" hidden>
+    <div class="garageGuide"><svg><use href="#i-rotate"/></svg>拖动旋转<span></span><svg><use href="#i-zoom"/></svg><b id="zoomHint">滚轮缩放</b></div>
+    <div id="performance">
+      <div class="garageHeading"><span>MY GARAGE</span><b id="garageIndex"></b></div>
+      <strong id="garageModel" aria-live="polite"></strong>
+      <div class="garageCard">
+        <div class="roadTest">
+          <div><small>0–100 KM/H</small><strong id="accel100"></strong> s</div>
+          <div><small>起步峰值</small><strong id="launchPeak"></strong> km/h</div>
+        </div>
+        <div id="ratings"></div>
+        <button id="details">对比车辆数据 <svg><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+    <button id="recenter" class="pill"><svg><use href="#i-restart"/></svg>还原视角</button>
+  </section>
+  <div id="selector">
+    <div class="selectorHead">
+      <button class="prev circle" aria-label="上一辆"><svg><use href="#i-left"/></svg></button>
+      <button id="car" title="打开车库"><small id="carCaption">我的车库</small><strong id="model">VORTEX 12</strong></button>
+      <button class="next circle" aria-label="下一辆"><svg><use href="#i-right"/></svg></button>
+    </div>
+    <div class="paints" id="paints" aria-label="选择车漆"></div>
+    <button id="apply" class="primary" hidden><svg><use href="#i-check"/></svg>驾驶此车</button>
+  </div>
+  <section id="hud" hidden>
+    <div id="stats">
+      <div class="lapStat"><span id="lap">1</span><b id="laps">/ 2</b><i>圈</i></div>
+      <div class="chrono"><div id="course">高速公路</div><span id="timer">00:00.000</span></div>
+    </div>
+    <div id="watching" hidden><div class="liveFlag"><i></i>AI 实跑</div></div>
+    <div id="raceMenu" class="toolbar">
+      <button id="take" class="pill" hidden>接管驾驶</button>
+      <button class="circle" id="forecast" title="天气 T" aria-label="切换天气"></button>
+      <button class="circle" id="view" title="切换视角 C" aria-label="切换视角"><svg><use href="#i-view"/></svg></button>
+      <button class="circle" id="reset" aria-label="复位" title="复位 R"><svg><use href="#i-restart"/></svg></button>
+      <button class="circle" id="pause" aria-label="暂停" title="暂停 Esc"><svg><use href="#i-stop"/></svg></button>
+    </div>
+    <div id="message"></div>
+    <div id="startHint" hidden></div>
+    <div id="skill"></div>
+    <div id="lesson" hidden><strong id="lessonTitle"></strong><span id="hint"></span></div>
+    <div id="mapBox"><div id="minimap"></div><i id="pointer"></i></div>
+    <div id="dash">
+      <div class="speedDial">
+        <svg id="dial" viewBox="0 0 200 200">
+          <circle class="gArc" cx="100" cy="100" r="88" pathLength="360" stroke-dasharray="232 128"/>
+          <circle id="redline" cx="100" cy="100" r="88" pathLength="360" stroke-dasharray="33 327"/>
+          <circle id="arc" cx="100" cy="100" r="88" pathLength="360" stroke-dasharray="0 360"/>
+          <g id="marks"></g>
+        </svg>
+        <div id="speed">0</div><span class="units">KM/H</span>
+      </div>
+      <div class="meter nitro"><b><svg><use href="#i-nitro"/></svg><span id="nitro">0</span></b><div><i id="gauge"></i></div><kbd>Ctrl</kbd></div>
+      <div class="meter power"><b><svg><use href="#i-bolt"/></svg></b><div><i id="charge"></i></div><kbd>X</kbd></div>
+    </div>
+    <div id="show" hidden>
+      <div class="liveKeys">
+        <kbd data-signal="8">X</kbd><kbd data-signal="5">Ctrl</kbd><kbd data-signal="4">Shift</kbd>
+        <kbd data-signal="0">←</kbd><kbd data-signal="2">↑</kbd><kbd data-signal="3">↓</kbd><kbd data-signal="1">→</kbd>
+      </div>
+      <div id="proof"></div>
+    </div>
+    <div id="touch" hidden>
+      <div id="steer">
+        <button data-key="0" aria-label="左转"><svg><use href="#i-left"/></svg></button>
+        <button data-key="1" aria-label="右转"><svg><use href="#i-right"/></svg></button>
+      </div>
+      <div id="pedals">
+        <button data-key="8" id="exceedKey"><svg><use href="#i-bolt"/></svg>超越</button>
+        <button data-key="5" id="nitroKey"><svg><use href="#i-nitro"/></svg><b id="bottles">氮气</b></button>
+        <button data-key="3">刹车</button>
+        <button data-key="2" id="throttleKey" hidden>油门</button>
+        <button data-key="mini" id="miniKey" aria-disabled="true">
+          <svg class="miniRing" viewBox="0 0 64 64" aria-hidden="true"><circle id="miniTime" cx="32" cy="32" r="30" pathLength="1" stroke-dasharray="1 1"/></svg>
+          <svg aria-hidden="true"><use href="#i-mini"/></svg>小喷
+        </button>
+        <button data-key="4"><svg><use href="#i-drift"/></svg>漂移</button>
+      </div>
+    </div>
+  </section>
+  <aside id="modal" hidden>
+    <section id="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="panelTitle"><div><small id="tag"></small><h2 id="dialogTitle"></h2></div><button id="close" class="circle" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+      <div class="panelContent" id="tracks" hidden></div>
+      <div class="panelContent" id="specs" hidden>
+        <table id="comparison"></table>
+        <p class="fine">两车均在城镇高速公路直道测试。起跑时全油门，含起步加速，每 16 毫秒记录一次车速。3.2 秒后全力制动，从 100 km/h 算到停车。其余数值来自赛车物理参数。</p>
+      </div>
+      <div class="panelContent" id="fullscreenHelp" hidden>
+        <div id="appleHelp">
+          <p>当前浏览器无法直接全屏。在 Safari 中可以收起工具栏，或把游戏添加到主屏幕。</p>
+          <p><b>这次游玩</b><br>轻点地址栏旁的页面菜单，在“更多”中选择“隐藏工具栏”。</p>
+          <p><b>以后从主屏幕启动</b><br>轻点“共享”，选择“添加到主屏幕”。如果看到“作为网页 App 打开”，请开启它，再点“添加”。从新图标启动即可隐藏浏览器栏。</p>
+        </div>
+        <p id="browserHelp">浏览器未允许此页面进入全屏。请在系统浏览器中单独打开游戏，再点“全屏”。如果游戏嵌在其他页面里，需要外层页面允许全屏。</p>
+        <button id="gotIt" class="primary">知道了</button>
+      </div>
+      <div class="panelContent" id="climate" hidden>
+        <div id="weatherGrid"></div>
+        <div class="setting"><div><strong>镜头水滴和泥点</strong><small>比赛时按 V 或点画面空白处擦镜头</small></div><button id="lensToggle"></button></div>
+        <p class="fine">动态天气随赛程变化。天气影响画面和环境音，车辆调校与计时规则保持不变。</p>
+      </div>
+      <div class="panelContent" id="graphics" hidden>
+        <div id="qualityGrid" role="group" aria-label="画质档位"></div>
+        <p id="qualityHint" aria-live="polite"></p>
+        <div class="setting"><div><strong>城镇赛道布景</strong><small>只在本次打开时生效，刷新后恢复原生城镇</small></div><button id="landscape"></button></div>
+        <div class="setting"><div><strong>动态模糊</strong><small>随车速和转向变化，保留车身和仪表清晰度</small></div><button id="motion"></button></div>
+        <div class="setting"><div><strong>镜头水滴和泥点</strong><small>按 V 或点画面空白处清理</small></div><button id="lensChoice"></button></div>
+        <div class="setting"><div><strong>轮胎飞溅和烟尘</strong><small>积水、泥浆、雪粉和漂移烟雾</small></div><button id="spray"></button></div>
+        <div class="setting"><div><strong>显示帧率</strong><small id="resolution"></small></div><button id="perf"></button></div>
+        <button class="primary" id="saveGraphics">完成</button>
+      </div>
+      <div class="panelContent" id="options" hidden>
+        <div class="setting"><div><strong>画质与特效</strong><small>画质档位、动态模糊、飞溅和帧率</small></div><button id="qualityChoice"></button></div>
+        <div class="setting"><div><strong>赛道天气</strong><small>比赛中按 T 切换，按 V 擦镜头</small></div><button id="weatherChoice"></button></div>
+        <div class="setting"><div><strong>镜头</strong><small>比赛中按 C 随时切换</small></div><button id="camera">追车</button></div>
+        <div class="setting"><div><strong>触屏按键</strong><small>显示方向、漂移、油门和加速键</small></div><button id="touchToggle"></button></div>
+        <div class="setting" id="autoRow"><div><strong>自动油门</strong><small>起步后自动加速，关闭后显示油门键</small></div><button id="auto"></button></div>
+        <div class="setting"><div><strong>引擎与环境音</strong></div><button id="sound"></button></div>
+      </div>
+      <div class="panelContent" id="guide" hidden>
+        <div class="controlGrid keyboard">
+          <span><kbd>↑</kbd><kbd>↓</kbd> 油门 / 刹车</span><span><kbd>←</kbd><kbd>→</kbd> 转向</span>
+          <span><kbd>Shift</kbd> 漂移</span><span><kbd>Ctrl</kbd> 氮气</span>
+          <span><kbd>空格</kbd> / <kbd>X</kbd> 超越</span><span><kbd>R</kbd> 复位</span>
+          <span><kbd>T</kbd> 切换天气</span><span><kbd>V</kbd> 擦镜头</span>
+          <span><kbd>C</kbd> 切换视角</span><span><kbd>Esc</kbd> 暂停</span>
+        </div>
+        <p class="touchOnly">左手转向，右手控制漂移和加速。开着自动油门时，松开刹车就会继续加速。</p>
+        <p class="touchOnly"><b>小喷</b>　漂移后，看到“小喷”键亮起就点一下。亮圈耗尽前都可以喷。</p>
+        <p class="keyboard"><b>起步与小喷</b>　倒计时结束时给油。入弯点漂，反打收车后松油再给油，接出小喷。</p>
+        <p><b>拖漂</b>　开氮气后转向起漂，松开漂移键和方向，保持油门。适时补同向，再反打出弯。</p>
+        <button id="learn" class="primary">看实时教学 <svg><use href="#i-arrow"/></svg></button>
+      </div>
+      <div class="panelContent" id="paused" hidden>
+        <p id="pauseNote"></p><button id="resume" class="primary"><svg><use href="#i-play"/></svg>继续比赛</button>
+        <div class="buttonLine"><button id="retry" class="secondary">重新开始</button><button id="pauseSetup" class="secondary">驾驶设置</button></div>
+        <div class="buttonLine pauseLinks"><button class="full muted"><svg><use href="#i-full"/></svg><span>全屏</span></button><button class="toHome muted">返回主页</button></div>
+      </div>
+      <div class="panelContent" id="result" hidden>
+        <div id="resultTitle"></div><strong id="total"></strong><div id="summary"></div>
+        <div id="splits"></div><div id="report"></div>
+        <div class="buttonLine"><button id="again" class="primary">再跑一次</button><button id="myturn" class="secondary">我来试试</button></div>
+        <button class="toHome muted">返回主页</button>
+      </div>
+    </section>
+  </aside>
+  <div role="status" id="toast" hidden></div>
+</main>
+</body>
+</html>
