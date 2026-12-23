@@ -7,7 +7,7 @@ export interface World {
 export function makeWorld(road:Road):World
 export class Race {
   constructor(road:Road, world?:World, slot?:number,kart?:number)
-  spec:{itemId:number}
+  spec:{itemId:number,tuning:{chargeBoostBySpeed:number}}
   road:Road
   world:World
   reset():void
@@ -49,6 +49,19 @@ export class Race {
   resetPhase:number
   resets:number
   finished:boolean
+  animationSlot:number
+  audioSpeed:number
+  dualBoosterState:number
+  chargerActive:boolean
+  roadSound:string|undefined
+  consumeAudioEvents():{
+    collision:number
+    steeringCollision:number
+    landing:boolean
+    landingShock:number
+    reset:boolean
+    slotChanger:boolean
+  }
 }
 export interface Keys {
   tapThrottle():void

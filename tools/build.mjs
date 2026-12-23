@@ -1,5 +1,5 @@
 import {build} from 'esbuild'
-import {existsSync,writeFileSync,readFileSync,mkdirSync,renameSync} from 'node:fs'
+import {existsSync,writeFileSync,readFileSync,mkdirSync,renameSync,rmSync} from 'node:fs'
 import {inflateRawSync} from 'node:zlib'
 import {dirname,relative} from 'node:path'
 import {createHash} from 'node:crypto'
@@ -39,8 +39,8 @@ function plan(bytes){
   return {path,x,z,scale,start:xy(road.start.position)}
 }
 const staging=process.argv.includes('--staging'),compact=process.argv.includes('--no-weights')
-const pages=process.argv.includes('--pages')
-const out=pages?'dist-pages':staging?'.cache/preview':compact?'dist-lite':'dist'
+const pages=process.argv.includes('--pages'),toy=process.argv.includes('--bilibili')
+const out=pages?'dist-pages':toy?'dist-bilibili':staging?'.cache/preview':compact?'dist-lite':'dist'
 const packed={},maps={}
 for(const {id} of json('assets/tracks.json')){
   const data=readFileSync('assets/tracks/'+id+'.deflate')
@@ -48,23 +48,28 @@ for(const {id} of json('assets/tracks.json')){
   maps[id]=plan(data)
 }
 const ai={}
-for(const name of pages?['pulse']:['fastest','best','pulse']){
+for(const name of pages||toy?['pulse']:['fastest','best','pulse']){
   const file='.cache/ai/'+name+'.json'
   if(!compact&&existsSync(file))ai[name]=json(file)
 }
-if(pages&&!ai.pulse)throw Error('Run npm run weights before building the Pages version')
+if((pages||toy)&&!ai.pulse)throw Error('Run npm run weights before building the online version')
 const {Race,decodeTrack,cars}=await gameModule("export {cars} from './src/engine/cars'",'road-test')
 const highway=decodeTrack(Buffer.from(packed.village_R01,'base64'))
 const roadTests=Object.fromEntries(cars.map(({id,spec})=>[id,runRoadTest(new Race(highway,undefined,0,spec.itemId))]))
 const notices=['three','fflate','pako'].map(name=>readFileSync('node_modules/'+name+'/LICENSE','utf8'))
+const media=pages?'file':'dataurl'
 const result=await build({entryPoints:['src/main.ts'],bundle:true,write:false,target:'es2020',format:'iife',
-  outfile:out+'/game.js',assetNames:'art/[name]-[hash]',banner:{js:'/*!\n'+notices.join('\n')+'*/'},
-  minify:true,loader:{'.webp':pages?'file':'dataurl'},plugins:[kartRuntime()],legalComments:'inline',
+  outfile:out+'/game.js',outbase:'.',assetNames:'[dir]/[name]-[hash]',banner:{js:'/*!\n'+notices.join('\n')+'*/'},
+  minify:true,loader:{'.webp':media,'.m4a':media,'.wav':media,'.flac':media},plugins:[kartRuntime()],legalComments:'inline',
   define:{DRIVER_WEIGHTS:JSON.stringify(ai),TRACK_PACKS:JSON.stringify(packed),TRACK_MAPS:JSON.stringify(maps),
-    ROAD_TESTS:JSON.stringify(roadTests)}})
+    BILIBILI_TOY:String(toy),ROAD_TESTS:JSON.stringify(roadTests)}})
 const files=Object.fromEntries(result.outputFiles.map(file=>[relative(out,file.path),file.contents]))
 files['style.css']=readFileSync('src/style.css')
 let html=readFileSync('src/index.html','utf8')
+if(toy){
+  files['style.css']=Buffer.concat([files['style.css'],readFileSync('src/ui/toy.css')])
+  html=html.replace('<script defer', '<script async id="toy-sdk" src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>\n<script defer')
+}
 if(pages){
   // Keep URLs relative to the repository's Pages subpath. The Toy build
   // remains self contained, while the site can stream textures per theme.
@@ -72,7 +77,8 @@ if(pages){
     files[file]=readFileSync('web/'+file)
   }
   files['.nojekyll']=Buffer.alloc(0)
-  const coast=Object.keys(files).find(path=>path.startsWith('art/bay-'))
+  const coast=Object.keys(files).find(path=>path.includes('/bay-')&&path.endsWith('.webp'))
+  if(!coast)throw Error('Missing bay texture for preload')
   html=html.replace('</head>',[
     '<link rel="manifest" href="./manifest.webmanifest">',
     '<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">',
@@ -85,6 +91,7 @@ if(pages){
   }
 }
 files['index.html']=Buffer.from(html)
+if(pages)rmSync(out,{recursive:true,force:true})
 for(const [name,data] of Object.entries(files)){
   mkdirSync(dirname(out+'/'+name),{recursive:true})
   writeFileSync(out+'/'+name+'.tmp',data)
@@ -93,7 +100,7 @@ for(const [name,data] of Object.entries(files)){
 console.log('Built',out,'with',Object.keys(ai).length,'neural drivers')
 if(!staging&&!pages){
   const archive=zipSync(files,{level:9})
-  const name=compact?'solar-gt-lite-toy.zip':'solar-gt-toy.zip'
+  const name=toy?'solar-gt-bilibili.zip':compact?'solar-gt-lite-toy.zip':'solar-gt-toy.zip'
   writeFileSync(name,archive)
   console.log(name,(archive.length/1048576).toFixed(2),'MiB')
 }

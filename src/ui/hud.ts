@@ -114,5 +114,6 @@ export class Hud{
     ].map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')
     el('myturn').hidden=!show
     setText('again',show?'再看一次':'再跑一次')
+    return best||!!show
   }
 }

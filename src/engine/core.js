@@ -61,7 +61,14 @@ export class Race {
     this.input=new DrivingInputAccumulator()
     this.coord=new NormalRaceCoordinator('solo',world,v,undefined,solo)
     this.anim=new KartAnimation(spec.clipMs)
+    this.animationSlot=0
     this.lastPhysicsState=0
+    this.pendingCollision=0
+    this.pendingSteeringCollision=0
+    this.pendingLanding=false
+    this.pendingLandingShock=0
+    this.pendingReset=false
+    this.pendingSlotChanger=false
     this.times=[]
     this.lastLapAt=0
     this.elapsed=0
@@ -73,7 +80,12 @@ export class Race {
     this.drive.configureP3528ResolutionMode()
     this.drive.reset()
     this.stage={
-      host:{resourceVersion:'p3553',audio:{},kartView:{root:{visible:true}},
+      host:{resourceVersion:'p3553',
+        audio:{
+          kartAudio:{playReset:()=>{this.pendingReset=true}},
+          interfaceAudio:{playSlotChanger:()=>{this.pendingSlotChanger=true}},
+        },
+        kartView:{root:{visible:true}},
         session:{coordinator:this.coord,speedResetState:pr(),lifecycle:{phase:1,countdownSubstate:4,startAtMs:START}},
         getPhysics:()=>this.v,getTrack:()=>this.world,getDrivingSnapshot:()=>this.input.snapshot()},
       lowSpeedResetStartedAtMs:0,
@@ -132,11 +144,17 @@ export class Race {
     if(input){
       const charging=(spec.isTransformAutoCharge&&input.displaySpeedKmh>spec.tuning.autoChargeLowSpeed)||
         (input.physicsState>2&&input.physicsState<12)
-      v.setAnimationSlot(this.anim.update(now,charging,spec.transformTime,input.dualMode,input.physicsState))
+      const slot=this.anim.update(now,charging,spec.transformTime,input.dualMode,input.physicsState)
+      v.setAnimationSlot(slot)
+      this.animationSlot=slot
     }
     if(v.runtime.physicsState!==this.lastPhysicsState){
       this.lastPhysicsState=v.runtime.physicsState
-      if(this.lastPhysicsState===10&&v.runtime.dualBoosterMode===3)v.setAnimationSlot(this.anim.enterDualUse())
+      if(this.lastPhysicsState===10&&v.runtime.dualBoosterMode===3){
+        const slot=this.anim.enterDualUse()
+        v.setAnimationSlot(slot)
+        this.animationSlot=slot
+      }
     }
   }
 
@@ -180,10 +198,41 @@ export class Race {
     this.grounded=!!v.wheels.grounded
     this.visible=this.stage.host.kartView.root.visible
     this.resetPhase=this.stage.host.session.speedResetState.phase
+    this.audioSpeed=Math.hypot(v.state.vx,v.state.vy,v.state.vz)
+    this.dualBoosterState=v.dualBoosterState()
+    this.chargerActive=!!v.timeAttackTachometerCharger().active
+    this.roadSound=v.wheels.roadDescriptor?.road.attributes.find(a=>a.name==='sound')?.value
+    const hit=v.consumeCollisionAudioStrength()
+    if(hit>this.pendingCollision)this.pendingCollision=hit
+    const steerHit=v.consumeSteeringCollisionAudioGain()
+    if(steerHit>this.pendingSteeringCollision)this.pendingSteeringCollision=steerHit
+    if(v.runtime.landingMotionTrigger){
+      this.pendingLanding=true
+      if(v.runtime.landingShockAudioStrength>this.pendingLandingShock){
+        this.pendingLandingShock=v.runtime.landingShockAudioStrength
+      }
+    }
     if(live)return
     if(this.resetPhase===2)this.drive.reset()
     this.camera=this.drive.update({timestampMs:START+this.elapsed,body:v.body,
       routeSurface:world.currentRouteSurface(v),...v.driveCameraRuntime()})
+  }
+  consumeAudioEvents() {
+    const events={
+      collision:this.pendingCollision,
+      steeringCollision:this.pendingSteeringCollision,
+      landing:this.pendingLanding,
+      landingShock:this.pendingLandingShock,
+      reset:this.pendingReset,
+      slotChanger:this.pendingSlotChanger,
+    }
+    this.pendingCollision=0
+    this.pendingSteeringCollision=0
+    this.pendingLanding=false
+    this.pendingLandingShock=0
+    this.pendingReset=false
+    this.pendingSlotChanger=false
+    return events
   }
   look(metres){return this.world.sampleRoute(this.v,metres,0)}
   applyCamera(camera){this.drive.apply(camera,this.camera)}

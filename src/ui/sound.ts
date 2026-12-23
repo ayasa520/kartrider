@@ -1,6 +1,7 @@
 import type {WeatherState} from '../art/weather'
 import type {Race} from '../engine/core.js'
 import {clamp,rng} from '../art/mesh'
+import {KartAudio,type AudioScene} from './kart-audio'
 
 // The exhaust note is synthesised locally. Virtual ratios affect sound only.
 class Motor{
@@ -103,18 +104,142 @@ class Motor{
     this.hit=r.wall
   }
 }
+
 export class DriveSound{
+  private ctx?:AudioContext
   private engine?:Motor
+  private classic?:KartAudio
+  private scene:AudioScene='home'
+  private trackId='village_R01'
+  private itemId=1587
+  private won=true
+  private hidden=false
+  private lastPlayAt=0
   enabled=true
-  unlock(){
-    if(!this.enabled||!window.AudioContext||navigator.userActivation?.hasBeenActive===false)return
+  kart=false
+
+  private ensureContext():AudioContext|undefined{
+    if(!window.AudioContext||navigator.userActivation?.hasBeenActive===false)return
     try{
-      this.engine??=new Motor(new AudioContext())
-      if(this.engine.ctx.state==='suspended')void this.engine.ctx.resume().catch(()=>{})
+      this.ctx??=new AudioContext()
+      if(this.ctx.state==='suspended')void this.ctx.resume().catch(()=>{})
+      return this.ctx
     }catch{/* Some embedded browsers disable audio contexts. */}
   }
-  mute(){this.engine?.mute()}
-  play(r:Race,elapsed:number,w:WeatherState){
-    if(this.enabled)this.engine?.update(r,elapsed,w)
+
+  private ensureMotor():Motor|undefined{
+    const ctx=this.ensureContext()
+    if(!ctx)return
+    return this.engine??=new Motor(ctx)
+  }
+
+  private ensureKart():KartAudio|undefined{
+    const ctx=this.ensureContext()
+    if(!ctx)return
+    return this.classic??=new KartAudio(ctx)
+  }
+
+  unlock(){
+    if(!this.enabled||this.hidden)return
+    if(this.kart){
+      const k=this.ensureKart()
+      if(!k)return
+      k.setMuted(false)
+      k.setScene(this.scene,this.trackId,this.itemId,this.won,false)
+    }else{
+      this.ensureMotor()
+    }
+  }
+
+  setEnabled(on:boolean){
+    this.enabled=on
+    if(!on){
+      this.engine?.mute()
+      this.classic?.setMuted(true)
+      this.classic?.stopAll()
+      return
+    }
+    if(this.hidden)return
+    this.unlock()
+  }
+
+  setKart(on:boolean){
+    if(this.kart===on)return
+    this.kart=on
+    if(on){
+      this.engine?.mute()
+      if(this.enabled&&!this.hidden){
+        const k=this.ensureKart()
+        if(k){
+          k.setMuted(false)
+          k.setScene(this.scene,this.trackId,this.itemId,this.won,this.scene==='race')
+        }
+      }
+    }else{
+      this.classic?.stopAll()
+      if(this.enabled&&!this.hidden)this.ensureMotor()
+    }
+  }
+
+  setHidden(hidden:boolean){
+    if(this.hidden===hidden)return
+    this.hidden=hidden
+    if(hidden){
+      this.engine?.mute()
+      this.classic?.setMuted(true)
+      this.classic?.stopRaceSources()
+      if(this.ctx?.state==='running')void this.ctx.suspend().catch(()=>{})
+      return
+    }
+    if(!this.enabled)return
+    if(this.ctx?.state==='suspended')void this.ctx.resume().catch(()=>{})
+    if(this.kart&&this.classic){
+      this.classic.setMuted(false)
+      this.classic.setScene(this.scene,this.trackId,this.itemId,this.won,false)
+    }
+  }
+
+  setScene(scene:AudioScene,options?:{trackId?:string,itemId?:number,won?:boolean,freshRace?:boolean}){
+    this.scene=scene
+    if(options?.trackId)this.trackId=options.trackId
+    if(options?.itemId!==undefined)this.itemId=options.itemId
+    if(options?.won!==undefined)this.won=options.won
+    if(scene!=='race'){
+      this.engine?.mute()
+      this.lastPlayAt=0
+    }
+    if(!this.enabled||!this.kart||this.hidden)return
+    const k=this.ensureKart()
+    if(!k)return
+    k.setMuted(false)
+    k.setScene(scene,this.trackId,this.itemId,this.won,!!options?.freshRace)
+  }
+
+  ui(kind:'click'|'start'){
+    if(!this.enabled||!this.kart||this.hidden)return
+    const k=this.ensureKart()
+    if(!k)return
+    k.setMuted(false)
+    if(kind==='start')k.playStart()
+    else k.playClick()
+  }
+
+  mute(){
+    this.engine?.mute()
+    this.classic?.stopRaceSources()
+  }
+
+  play(r:Race,elapsed:number,w:WeatherState,now=performance.now()){
+    // Always drain one-shot physics audio events so they never replay stale after unmuting/toggling.
+    const events=r.consumeAudioEvents()
+    const dtSec=this.lastPlayAt?Math.min(.1,Math.max(0,(now-this.lastPlayAt)*.001)):1/60
+    this.lastPlayAt=now
+    if(!this.enabled||this.hidden)return
+    if(this.kart){
+      this.engine?.mute()
+      this.ensureKart()?.updateRace(r,elapsed,dtSec,events)
+    }else{
+      this.ensureMotor()?.update(r,elapsed,w)
+    }
   }
 }

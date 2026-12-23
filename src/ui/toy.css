@@ -1,0 +1,52 @@
+
+/* The narrow web preview reserves its own footer but overlays a header.
+   A native safe area, including a reported zero, always takes priority. */
+@media(max-width:480px) and (max-aspect-ratio:3/4){
+  :root.toyFrame:not(.inToy){--top:max(env(safe-area-inset-top),min(93px,14vh))}
+  .toyFrame:not(.inToy) #hud{--hudY:var(--top)}
+  .toyFrame:not(.inToy) #title{top:calc(var(--top) + var(--t) + .72rem)}
+}
+
+/* Bilibili's safe area includes the host's floating controls. The scene
+   continues under them while navigation and pedals stay inside the insets. */
+:root.inToy{
+  --top:max(2.7vh,calc(var(--toy-top) + 7px));--bot:max(3vh,calc(var(--toy-bottom) + 8px));
+  --left:max(4vw,calc(var(--toy-left) + 8px));--right:max(4vw,calc(var(--toy-right) + 8px));
+  --room:calc(100vh - var(--top) - var(--bot))
+}
+.inToy #hud{--hudY:var(--top);--hudB:var(--bot);--hudL:var(--left);--hudR:var(--right)}
+.inToy #steer,.inToy #pedals{bottom:var(--bot)}
+.inToy #modal{padding-right:var(--right)}
+.inToy #message{top:calc(var(--top) + var(--room)*.24)}
+.inToy #startHint{top:calc(var(--top) + var(--room)*.36)}
+.inToy #skill{top:calc(var(--top) + var(--room)*.16)}
+.inToy #lesson{top:calc(var(--top) + var(--room)*.27)}
+.inToy #toast{bottom:calc(var(--bot) + 1.2em)}
+@media (max-aspect-ratio:114/100){
+  :root.inToy{--s:clamp(9px,min(3.3vw,calc(var(--room)*.0205)),20px)}
+  .inToy #title{top:calc(var(--top) + var(--t) + .85rem)}
+  .inToy #skill{top:calc(var(--top) + var(--room)*.22)}
+  .inToy #lesson{top:calc(var(--top) + var(--room)*.32)}
+}
+@media (max-height:620px) and (max-aspect-ratio:7/10){
+  .inToy #performance{bottom:calc(var(--bot) + 12.9rem)}
+}
+@media (min-aspect-ratio:114/100){
+  :root.inToy{--s:clamp(8.5px,min(1.52vw,calc(var(--room)*.028)),23px);--t:clamp(31px,calc(var(--room)*.1),60px)}
+  .inToy #hero{top:calc(var(--top) + var(--room)*.53)}
+  .inToy #touch{--u:clamp(44px,min(8.4vw,calc(var(--room)*.183)),110px)}
+  .shortToy #ratings>div:last-child,.shortToy .garageHeading,.shortToy #tips{display:none}
+  .shortToy #ratings{gap:.45em}
+  .shortToy #garageModel{font-size:1.87em}
+  .shortToy #performance{font-size:11px}
+  .compactToy #ratings{padding:.48em 1em;gap:.34em}
+  .compactToy #ratings>div{display:flex;justify-content:space-between}
+  .compactToy #ratings i,.compactToy #best,.compactToy .kicker{display:none}
+  .compactToy h1{font-size:4.15rem}
+  .compactToy #performance .roadTest{padding:.5em .99em}
+  .compactToy #performance .roadTest strong{font-size:1.93em}
+  .compactToy #details{min-height:29px}
+  .tightToy #ratings>div:nth-child(n+3),.tightToy .garageGuide{display:none}
+  .tightToy #garageModel{position:absolute;left:67px;bottom:calc(100% + 9px);margin:0;white-space:nowrap;font-size:1.56em}
+  .tightToy #performance{width:clamp(165px,29vw,27rem)}
+}

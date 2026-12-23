@@ -1,4 +1,5 @@
-// Exercise the exact three-file build without a dev server or API hooks.
+// Exercise the three-file build without a dev server. The Bilibili package
+// also runs against a local stand-in for the optional native container.
 import assert from 'node:assert/strict'
 import {existsSync,mkdirSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
@@ -6,6 +7,8 @@ import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright'
 const root=process.env.DIST||'dist'
 const entry=pathToFileURL(resolve(root,'index.html')).href
+const toy=readFileSync(resolve(root,'index.html'),'utf8').includes('id="toy-sdk"')
+const sdkUrl='https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js'
 const tracks=JSON.parse(readFileSync('assets/tracks.json','utf8'))
 assert(existsSync(resolve(root,'game.js')),'Build the game before running the browser checks')
 const output='.cache/browser-'+root.split('/').pop()
@@ -25,7 +28,24 @@ async function open(width,height,touch=false,query=''){
   page.on('console',m=>{
     if(m.type()==='error'||/INVALID_|feedback loop|shader error|GL_OUT_OF_MEMORY/i.test(m.text()))errors.push(m.text().slice(0,380))
   })
-  page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push('network dependency '+req.url())})
+  if(toy)await page.route(sdkUrl,route=>route.fulfill({contentType:'application/javascript',body:touch?`
+    let state={immersive:false,safeArea:{top:57,bottom:48,left:40,right:40}}
+    window.toy={
+      getContainerState:async()=>state,
+      onContainerChange(notify){
+        window.changeContainer=next=>{state={...state,...next};notify(state)}
+        return ()=>{delete window.changeContainer}
+      },
+      async setContainerMode({immersive,orientation}){
+        if(orientation!=='auto')throw Error('Rotation locked')
+        changeContainer({immersive})
+      }
+    }
+  `:'window.toy={async getContainerState(){throw Error("unsupported")}}'}))
+  page.on('request',req=>{
+    if(toy&&req.url()===sdkUrl)return
+    if(/^https?:/.test(req.url()))errors.push('network dependency '+req.url())
+  })
   await page.goto(entry+query)
   await page.waitForSelector('#app')
   return page
@@ -90,6 +110,11 @@ async function desktop(){
   await p.click('#saveGraphics')
   await p.click('#camera')
   assert.equal(await p.textContent('#camera'),'低位追车')
+  assert.equal(await pressed(p,'#kartAudio'),'false')
+  assert.equal(await p.textContent('#kartAudio'),'已关闭')
+  await p.click('#kartAudio')
+  assert.equal(await pressed(p,'#kartAudio'),'true')
+  assert.equal(await p.textContent('#kartAudio'),'已开启')
   await p.click('#close')
   await p.click('#conditions')
   await p.click('[data-sky=storm]')
@@ -107,6 +132,7 @@ async function desktop(){
   assert.equal(await pressed(p,'#perf'),'true')
   await p.click('#saveGraphics')
   assert.equal(await p.textContent('#camera'),'低位追车')
+  assert.equal(await pressed(p,'#kartAudio'),'true')
   await p.click('#close')
   assert.equal((await p.textContent('#conditions')).trim(),'暴雨')
   await p.click('#go')
@@ -129,6 +155,11 @@ async function desktop(){
   assert.match(await p.textContent('#pauseNote'),/ROSSA GT/)
   const timer=await p.textContent('#timer')
   await p.click('#pauseSetup')
+  assert.equal(await pressed(p,'#kartAudio'),'true')
+  await p.click('#kartAudio')
+  assert.equal(await pressed(p,'#kartAudio'),'false')
+  await p.click('#kartAudio')
+  assert.equal(await pressed(p,'#kartAudio'),'true')
   await p.click('#qualityChoice')
   for(const s of ['#landscape','#landscape','[data-quality=low]','#spray','#spray','#saveGraphics','#close']){
     await p.click(s)
@@ -193,8 +224,40 @@ async function desktop(){
 }
 async function phone(){
   const p=await open(844,390,true,'?quality=low')
+  async function container(width,height,top,bottom,left=0,right=left){
+    await p.setViewportSize({width,height})
+    await p.evaluate(safeArea=>window.changeContainer({safeArea}),{top,bottom,left,right})
+    // Chromium can deliver the emulator's viewport change after the
+    // container notification. Wait until both layouts agree.
+    await p.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[width,height])
+    await p.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok()))))
+    const buttons=await p.locator('button:visible').evaluateAll(nodes=>nodes.map(el=>{
+      const r=el.getBoundingClientRect()
+      return [el.id||el.getAttribute('aria-label')||el.textContent,r.toJSON()]
+    }))
+    for(const [name,r] of buttons){
+      assert(r.left>=left-1&&r.right<=width-right+1&&r.top>=top-1&&r.bottom<=height-bottom+1,
+        name+' outside Toy safe area at '+width+'x'+height+' '+JSON.stringify(r))
+    }
+  }
+  if(toy){
+    await p.waitForSelector('html.inToy',{state:'attached'})
+    await p.tap('#top .full')
+    await p.waitForSelector('#top .full[aria-label="退出全屏"]')
+    await p.tap('#top .full')
+    await p.waitForSelector('#top .full[aria-label="全屏"]')
+    await container(375,812,98,78)
+    await container(844,390,57,48,40)
+  }
   await capture(p,'landscape')
   await p.tap('#car')
+  if(toy){
+    await container(568,320,53,42,10)
+    const data=await p.locator('#details').boundingBox()
+    assert(data.y+data.height<=(await p.locator('#selector').boundingBox()).y)
+    await capture(p,'compact-garage')
+    await container(844,390,57,48,40)
+  }
   await p.tap('#details')
   assert(await p.isVisible('#specs'))
   await p.tap('#close')
@@ -243,7 +306,8 @@ async function phone(){
   await p.tap('#close')
   await p.tap('#resume')
   assert.equal(await p.textContent('#throttleKey'),'油门')
-  await p.setViewportSize({width:390,height:844})
+  if(toy)await container(390,844,98,78)
+  else await p.setViewportSize({width:390,height:844})
   await p.waitForFunction(()=>document.getElementById('screen').width<document.getElementById('screen').height)
   await checkInstruments()
   for(const n of [0,1,2,3,4,5,8,'mini'])await button(n)

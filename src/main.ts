@@ -34,6 +34,7 @@ const queue=browserControls()
 const touchInput=new TouchControls(queue)
 const audio=new DriveSound()
 audio.enabled=get('sound')!=='0'
+audio.kart=query.get('audio')==='kartsim'||(query.get('audio')!=='synth'&&get('kartAudio')==='1')
 const hud=new Hud()
 const canvas=el('screen') as HTMLCanvasElement
 el('reload').onclick=()=>location.reload()
@@ -229,6 +230,9 @@ function setOptions(){
   setText('auto',label(auto))
   el('autoRow').hidden=!touch
   setText('sound',label(audio.enabled))
+  el('sound').setAttribute('aria-pressed',String(audio.enabled))
+  setText('kartAudio',label(audio.kart))
+  el('kartAudio').setAttribute('aria-pressed',String(audio.kart))
   const button=document.querySelector<HTMLButtonElement>('.audio')!
   button.innerHTML=icon(audio.enabled?'sound':'mute')
   button.title=audio.enabled?'关闭声音':'打开声音'
@@ -236,11 +240,19 @@ function setOptions(){
   setText('zoomHint',touch?'双指缩放':'滚轮缩放')
 }
 function sound(){
-  audio.enabled=!audio.enabled
-  if(audio.enabled)audio.unlock()
-  else audio.mute()
+  audio.setEnabled(!audio.enabled)
   save('sound',+audio.enabled)
   setOptions()
+}
+function toggleKartAudio(){
+  const next=!audio.kart
+  audio.setKart(next)
+  save('kartAudio',+next)
+  setOptions()
+  if(next){
+    if(audio.enabled)audio.ui('click')
+    else toast('声音已关闭，开启声音后生效')
+  }
 }
 function camera(){
   view.cameraMode=(view.cameraMode+2)%3
@@ -252,12 +264,17 @@ function camera(){
 bind('settings',()=>panel('options'))
 bind('help',()=>panel('guide'))
 bind('sound',sound)
+bind('kartAudio',toggleKartAudio)
 document.querySelector<HTMLButtonElement>('.audio')!.onclick=sound
 bind('camera',camera)
 bind('view',camera)
 bind('touchToggle',()=>{touch=!touch;save('touch',+touch);setOptions()})
 bind('auto',()=>{auto=!auto;save('auto',+auto);setOptions()})
 setupFullscreen(apple=>{
+  if(document.documentElement.classList.contains('inToy')){
+    toast('当前客户端无法切换全屏')
+    return
+  }
   el('appleHelp').hidden=!apple
   el('browserHelp').hidden=apple
   panel('fullscreenHelp')
@@ -299,7 +316,7 @@ for(const [i,color] of paints.entries()){
   b.onclick=()=>{colors[model]=i;save('paint'+model,i);updateCar()}
   document.querySelector('.paints')!.appendChild(b)
 }
-function garage(){view.showRoom();changeMode('garage')}
+function garage(){view.showRoom();changeMode('garage');audio.setScene('garage',{trackId:course.id,itemId:cars[model].spec.itemId})}
 bind('car',()=>mode==='garage'?swap():garage())
 bind('back',home)
 bind('apply',home)
@@ -340,6 +357,7 @@ function home(){
   panel()
   updateCourse()
   changeMode('home')
+  audio.setScene('home',{trackId:course.id,itemId:cars[model].spec.itemId})
 }
 function restoreInput(){
   queue.setEnabled(!show?.net)
@@ -370,6 +388,7 @@ function start(driver?:string,chosen=course,which=model){
   stats=show?.bot??new DrivingStats()
   assisted=!!show
   changeMode('race')
+  audio.setScene('race',{trackId:chosen.id,itemId:cars[which].spec.itemId,freshRace:true})
   hud.start(race,show)
   restoreInput()
 }
@@ -379,6 +398,7 @@ function pause(){
   queue.setEnabled(false)
   touchInput.reset()
   changeMode('pause')
+  audio.setScene('pause',{trackId:race.road.id,itemId:race.spec.itemId})
   setText('pauseNote',cars[modelFor(race.spec.itemId)].name+'　·　'+matchTrack(race.road.id).title+'　·　第 '+race.lap+' 圈　/　'+time(race.elapsed))
   panel('paused')
 }
@@ -386,6 +406,7 @@ function resume(){
   if(mode!=='pause')return
   panel()
   changeMode('race')
+  audio.setScene('race',{trackId:race.road.id,itemId:race.spec.itemId,freshRace:false})
   show?.resume()
   restoreInput()
 }
@@ -405,7 +426,8 @@ function finish(){
   queue.setEnabled(false)
   touchInput.reset()
   changeMode('finish')
-  hud.finish(race,stats,show,assisted)
+  const won=hud.finish(race,stats,show,assisted)
+  audio.setScene('finish',{trackId:race.road.id,itemId:race.spec.itemId,won})
   panel('result')
   setText('dialogTitle',show?'实跑完赛':'完赛')
 }
@@ -469,7 +491,16 @@ window.addEventListener('keydown',e=>{
 // On phones an ordinary visibility change can be minutes long. Do not advance
 // the race on a stale clock, and never retain a held key across a focus loss.
 window.addEventListener('blur',()=>{if(!show)pause()})
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)pause()
+  audio.setHidden(document.hidden)
+})
+el('app').addEventListener('click',e=>{
+  const button=(e.target as Element|null)?.closest('button')
+  if(!button||button.closest('#touch')||button.id==='sound'||button.id==='kartAudio'||button.classList.contains('audio'))return
+  const isStart=/^(go|watch|learn|retry|again|myturn)$/.test(button.id)
+  audio.ui(isStart?'start':'click')
+})
 window.oncontextmenu=e=>e.preventDefault()
 // The address bar, rotation and fullscreen transitions can change the
 // visible area in separate steps, even without a window resize on Safari.
@@ -529,7 +560,7 @@ function render(now:number){
       forecast.innerHTML=icon(skies[weather.phase][2])
       forecast.title=skies[weather.phase][0]+' · 切换天气 T'
     }
-    audio.play(race,show?show.time(race):race.elapsed,weather)
+    audio.play(race,show?show.time(race):race.elapsed,weather,now)
     if(race.finished)finish()
   }
   const parked=mode==='home'||mode==='garage'

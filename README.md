@@ -1,6 +1,6 @@
 # 逐光公路 · SOLAR GT
 
-[在线游玩](https://ayasa520.github.io/kartrider/) · [打开车库](https://ayasa520.github.io/kartrider/?garage) · [观看 AI 实跑](https://ayasa520.github.io/kartrider/?live)
+[B 站 Toy](https://www.bilibili.com/toy/solargt/index.html) · [发布动态](https://www.bilibili.com/opus/1284695357573300230) · [网页版](https://ayasa520.github.io/kartrider/) · [打开车库](https://ayasa520.github.io/kartrider/?garage) · [观看 AI 实跑](https://ayasa520.github.io/kartrider/?live)
 
 一款用 WebGL 2 渲染的 3D 计时竞速游戏。16 条赛道涵盖城镇、森林、沙漠、冰川和中国主题。车辆、路面和天气在浏览器里实时渲染。进度、各车的个人最佳成绩和偏好设置保存在本机浏览器中。
 
@@ -38,13 +38,17 @@ npm run dev
 | 命令 | 输出 |
 | --- | --- |
 | `npm run build:pages` | `dist-pages/`，适合发布到项目子路径，按需请求贴图 |
+| `npm run build:toy` | `dist-bilibili/` 和 `solar-gt-bilibili.zip`，B 站 Toy 投稿包，内嵌贴图、赛道和实跑 AI |
 | `npm run build` | `dist/` 和 `solar-gt-toy.zip`，资源内嵌 |
 | `npm run build -- --no-weights` | `dist-lite/` 和 `solar-gt-lite-toy.zip`，不含神经网络权重，保留驾驶教学 |
 | `npm run typecheck && npm test` | 类型、车辆、直道测试和 AI 跑圈检查 |
 | `npm run test:geometry && npm run test:laps` | 赛道几何、护栏和整圈路面检查 |
 | `npm run test:browser` | 先运行 `npm run build`，使用 Chromium 检查驾驶、车库和触控 |
+| `DIST=dist-bilibili npm run test:browser` | 先运行 `npm run build:toy`，模拟 Toy 容器，检查沉浸模式、屏幕旋转和按钮边界 |
 
 浏览器测试使用系统 Chromium 或 Playwright 的 Chromium。可通过 `CHROMIUM` 指定可执行文件路径。完整参考数据核对需要先在 KartSim 子模块中准备对应的 LFS 资源，再运行 `npm run tracks` 和 `npm test -- --reference`。
+
+只有 B 站投稿包会加载 [Toy SDK](https://www.bilibili.com/toy/publish/sdk#safe-area)。在支持容器接口的客户端中，游戏随横竖屏和沉浸模式变化重新布置按钮，避开顶部和底部操作栏。普通浏览器继续使用网页全屏功能。
 
 ## 项目结构与来源
 

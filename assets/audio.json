@@ -1,0 +1,139 @@
+{
+  "engines": {
+    "12": {
+      "motor": "eng_12_motor",
+      "boosterStart": "eng_common_boosterStart",
+      "boosterDrift": "eng_12_boosterDrift",
+      "booster": "eng_12_booster",
+      "boosterZone": "eng_common_boosterZone",
+      "boosterJumpZone": "eng_common_boosterJumpZone",
+      "boosterDelivery": "eng_common_boosterDelivery",
+      "boosterPlay": "eng_common_boosterPlay",
+      "dualBoosterReady": "eng_12_dualBoosterReady",
+      "dualBooster": "eng_12_dualBooster",
+      "charger": "eng_12_charger",
+      "exceed": "eng_12_exceed",
+      "transforming": "eng_12_transforming"
+    },
+    "V1": {
+      "motor": "eng_v1_motor",
+      "boosterStart": "eng_common_boosterStart",
+      "boosterDrift": "eng_v1_boosterDrift",
+      "booster": "eng_v1_booster",
+      "boosterZone": "eng_common_boosterZone",
+      "boosterJumpZone": "eng_common_boosterJumpZone",
+      "boosterDelivery": "eng_common_boosterDelivery",
+      "boosterPlay": "eng_common_boosterPlay",
+      "dualBoosterReady": "eng_v1_dualBoosterReady",
+      "dualBooster": "eng_v1_dualBooster",
+      "exceed": "eng_12_exceed",
+      "transforming": "kart_transforming"
+    }
+  },
+  "fx": {
+    "crash": "fx_crash",
+    "shock": "fx_shock",
+    "drift": "fx_drift",
+    "reset": "fx_reset",
+    "countN": "fx_count_n",
+    "countGo": "fx_count_go",
+    "lap": "fx_lap",
+    "finalLap": "fx_final_lap",
+    "slotChanger": "fx_slot",
+    "click": "ui_click",
+    "startButton": "ui_start"
+  },
+  "road": [
+    {
+      "name": "그물다리",
+      "key": "road_0",
+      "spacing": true,
+      "spacingLen": 1,
+      "volume0": 0,
+      "volume100": 80
+    },
+    {
+      "name": "나무다리",
+      "key": "road_1",
+      "spacing": true,
+      "spacingLen": 1,
+      "volume0": 20,
+      "volume100": 100
+    },
+    {
+      "name": "눈바닥",
+      "key": "road_2",
+      "spacing": false,
+      "spacingLen": 5,
+      "volume0": 20,
+      "volume100": 100
+    },
+    {
+      "name": "돌다리",
+      "key": "road_3",
+      "spacing": true,
+      "spacingLen": 1,
+      "volume0": 0,
+      "volume100": 1
+    },
+    {
+      "name": "돌바닥",
+      "key": "road_4",
+      "spacing": true,
+      "spacingLen": 1,
+      "volume0": 0,
+      "volume100": 100
+    },
+    {
+      "name": "물밟기",
+      "key": "road_5",
+      "spacing": true,
+      "spacingLen": 1,
+      "volume0": 0,
+      "volume100": 1
+    },
+    {
+      "name": "수풀바닥",
+      "key": "road_6",
+      "spacing": true,
+      "spacingLen": 1,
+      "volume0": 0,
+      "volume100": 65
+    }
+  ],
+  "bgm": {
+    "home": "bgm_single",
+    "garage": "bgm_shop",
+    "win": "bgm_win",
+    "lose": "bgm_lose",
+    "themes": {
+      "village": [
+        "bgm_village_01",
+        "bgm_village_02",
+        "bgm_village_03",
+        "bgm_village_04"
+      ],
+      "forest": [
+        "bgm_forest_01",
+        "bgm_forest_02",
+        "bgm_forest_03"
+      ],
+      "desert": [
+        "bgm_desert_01",
+        "bgm_desert_02",
+        "bgm_desert_03",
+        "bgm_desert_04"
+      ],
+      "ice": [
+        "bgm_ice_01",
+        "bgm_ice_02",
+        "bgm_ice_03"
+      ],
+      "china": [
+        "bgm_china_01",
+        "bgm_china_02",
+        "bgm_china_03"
+      ]
+    }
+  }
+}

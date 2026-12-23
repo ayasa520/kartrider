@@ -6,5 +6,6 @@ dist-lite/
 *.log
 .DS_Store
 dist-pages/
+dist-bilibili/
 /*.zip
 /docs/
