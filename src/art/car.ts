@@ -5,6 +5,7 @@ import {Finishes} from './finishes'
 import {wheelAssembly} from './wheel'
 import {clamp,texture,disposeTree} from './mesh'
 import type {Race} from '../engine/core.js'
+import {Suspension,type Wheel} from './suspension'
 import {positionKart} from './motion'
 
 export const paints=[0xff8504,0xd41114,0xe9eef1,0x0083bb,0x303339,0x84b914]
@@ -38,17 +39,15 @@ export class Supercar{
   readonly shell:T.Group
   readonly aero:Airfoil
   readonly m=new Finishes()
-  readonly wheels:{mount:T.Group,spin:T.Group,side:number,z:number}[]=[]
+  readonly wheels:Wheel[]=[]
+  readonly suspension=new Suspension()
   readonly shadow:T.Mesh
   readonly jets=new T.Group()
   readonly fire=new T.MeshBasicMaterial({color:0x408bff,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide,
     blending:T.AdditiveBlending,toneMapped:false})
   private last=0
   private steer=0
-  private bounce=0
-  private tilt=0
   private launch=0
-  private oldSpeed=0
   private flashes:T.Sprite[]=[]
   private flare=new T.SpriteMaterial({map:jetTexture(),color:0x86cfff,depthWrite:false,blending:T.AdditiveBlending,transparent:true,toneMapped:false})
   constructor(readonly gt:boolean,color=paints[gt?1:0]){
@@ -65,7 +64,10 @@ export class Supercar{
         mount.position.set(side*(z===front?.839:.877),z===front?.349:.357,z)
         mount.scale.set(side*(z===front?.937:1.055),z===front?.99:1.017,z===front?.99:1.017)
         mount.add(spin,wheel.fixed.clone());this.root.add(mount)
-        this.wheels.push({mount,spin,side,z})
+        // positionKart maps local +X to -body.right. KartSim orders probes
+        // by +right then -right, front axle first.
+        const probe=(z===front?0:2)+(side<0?0:1)
+        this.wheels.push({mount,spin,z,rest:mount.position.y,scaleY:mount.scale.y,probe,travel:0})
       }
       for(const offset of (gt?[.595,.758]:[.51,.687])){
         const x=side*offset
@@ -95,23 +97,21 @@ export class Supercar{
     positionKart(this.root,r)
     const dt=clamp((now-this.last)*.001,0,.05)
     this.last=now
-    const speed=garage?0:r.speed/3.6,roadBank=r.body.angularVelocity.y
+    const speed=garage?0:r.speed/3.6
     const braking=!garage&&r.braking
     this.aero.update(speed*3.6,braking,garage?1:dt)
     this.m.taillight.color.setHex(braking?0xff3923:0xff0817).multiplyScalar(braking?6.4:1.67)
     this.m.innerTail.color.setHex(braking?0xffab8e:0xff5046).multiplyScalar(braking?4.6:1.39)
-    const delta=clamp((speed-this.oldSpeed)/Math.max(.005,dt),-18,18)
-    this.oldSpeed=speed
     const steer=garage?-.24:clamp(r.steer*4.25+r.steering*.103,-.4,.4)
-    const targetTilt=garage?0:clamp(-roadBank*speed*.00068,-.056,.056)
-    const targetPitch=garage?0:clamp(.0019*delta,-.032,.032)
-    const smooth=1-Math.exp(-dt*10)
+    const smooth=garage||!r.visible?1:1-Math.exp(-dt*10)
     this.steer+=(steer-this.steer)*(garage?1:smooth)
-    this.bounce+=(targetPitch-this.bounce)*smooth
-    this.tilt+=(targetTilt-this.tilt)*smooth
-    this.shell.rotation.set(this.bounce,0,this.tilt)
-    for(const {mount,spin,z} of this.wheels){
-      if(z<0)mount.rotation.y=this.steer
+    const ride=this.suspension
+    ride.update(r,this.root,this.wheels,this.steer,dt,garage)
+    this.shell.position.y=ride.clearance
+    this.shell.rotation.set(ride.motion.pitch,0,ride.roll+ride.motion.roll)
+    this.shadow.position.y=ride.shadowLift+.015
+    this.shadow.rotation.set(ride.shadowPitch-Math.PI/2,0,ride.roll,'ZXY')
+    for(const {spin} of this.wheels){
       spin.rotation.x-=(dt*speed/(.35*this.root.scale.x))%(2*Math.PI)
     }
     this.shadow.visible=garage||r.grounded

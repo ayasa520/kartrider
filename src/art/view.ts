@@ -43,6 +43,7 @@ export class WorldView{
   orbit=-.86
   tilt=.166
   zoom=1
+  private reducedMotion=matchMedia('(prefers-reduced-motion:reduce)')
   cameraMode=0
   hills=false
   private uplandActive=false
@@ -313,6 +314,12 @@ export class WorldView{
         camera.matrix.multiply(rot.makeRotationX(clamp(pitch,-.1,.135)*.84))
         camera.matrixWorldNeedsUpdate=true
       }else if(camera.aspect<1.25)camera.fov=2*Math.atan(Math.tan(r.camera.horizontalFovDegrees*Math.PI/360)/Math.max(1.14,camera.aspect))*180/Math.PI
+      if(this.cameraMode!==1&&!this.reducedMotion.matches){
+        const offset=car.suspension.motion.cameraOffset
+        const gain=this.cameraMode===2?.72:1
+        camera.matrix.multiply(rot.makeTranslation(offset.x*gain,offset.y*gain,offset.z*gain))
+        camera.matrixWorldNeedsUpdate=true
+      }
       camera.updateProjectionMatrix()
     }
     this.spray.wake.mesh.visible=this.spray.mesh.visible=this.flurry.mesh.visible=false
