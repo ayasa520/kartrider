@@ -3,6 +3,9 @@ import {Vector3 as V,Triangle} from 'three'
 import type {Vector3 as V3} from 'three'
 import type {Vec} from '../engine/track'
 
+// Ends of the straight deck at the two highway ramp junctions.
+export const baySpan={north:-1080,south:-436}
+
 // Presentation only. All physics triangles remain available to the vehicle.
 // Keep this filter independent of DOM and WebGL for coverage checks.
 export function* roadFaces(line:RoadLine){
@@ -20,6 +23,15 @@ export function* roadFaces(line:RoadLine){
     const attrs=roadDescriptor.road.attributes.map(v=>v.value).join(' ')
     if(attrs.includes('리셋'))continue
     const pts=[new V().copy(a),new V().copy(b),new V().copy(c)]
+    if(id==='village_R01'){
+      // Two closed exits extend out over the bay beyond the last joint.
+      if(pts.every(p=>p.x>703&&(p.z< -1255||p.z> -263)))continue
+      // The main span also overshoots its ramp junctions by 30 m at
+      // both ends. Trim only the render vertices behind the barricades.
+      if(pts.every(p=>p.x>850))for(const p of pts){
+        p.z=Math.max(baySpan.north,Math.min(baySpan.south,p.z))
+      }
+    }
     const stations=pts.map(near)
     const relative=pts.map((p,i)=>p.y-stations[i].pos.y)
     const height=Math.min(...relative)

@@ -52,8 +52,10 @@ export function crag(site:Site,pos:V3,radius:number,height:number,kind:Finish,ca
 export function water(site:Site,height:number,cold=false){
   const ss=site.line.stations
   const xs=ss.map(t=>t.pos.x),zs=ss.map(t=>t.pos.z)
+  const bay=site.id==='village_R01'
   const geometry=new T.PlaneGeometry(Math.max(...xs)-Math.min(...xs)+940,Math.max(...zs)-Math.min(...zs)+940)
   const material=new T.ShaderMaterial({
+    transparent:bay,forceSinglePass:true,
     uniforms:{phase:{value:0},cold:{value:cold?1:0}},side:T.DoubleSide,
     vertexShader:`
       varying vec3 wp;
@@ -74,13 +76,24 @@ export function water(site:Site,height:number,cold=false){
         vec2 p=wp.xz;
         vec3 viewDir=normalize(cameraPosition-wp);
         vec3 n=normalize(vec3(wave(p,phase)*.06,1.,wave(p.yx,phase+3.)*.052));
+        ${bay?`
+        // Fade subpixel ripples to keep the high bridge view stable.
+        float footprint=length(fwidth(p));
+        n=normalize(mix(n,vec3(0.,1.,0.),smoothstep(.5,3.5,footprint)));`:''}
         float rim=pow(1.-clamp(dot(viewDir,n),0.,1.),3.);
         vec3 blue=mix(vec3(.012,.233,.252),vec3(.006,.128,.259),cold);
         vec3 c=mix(blue,vec3(.41,.71,.95),rim*.77);
         float highlight=pow(max(dot(reflect(-viewDir,n),normalize(vec3(.62,.52,.58))),0.),185.);
         c+=vec3(.96,.94,.91)*highlight*2.65;
-        c=mix(c,vec3(.5,.688,.78),smoothstep(115.,385.,length(cameraPosition-wp)));
-        gl_FragColor=vec4(c,1.);
+        float distanceToEye=length(cameraPosition-wp);
+        ${bay?`
+        // Blend into the lake in the panorama before the far clip plane.
+        float horizon=smoothstep(75.,330.,distanceToEye);
+        float lake=1.-smoothstep(.15,.23,viewDir.y);
+        c=mix(c,vec3(.062,.218,.396),.35+.58*horizon);
+        gl_FragColor=vec4(c,1.-lake*horizon);`:`
+        c=mix(c,vec3(.5,.688,.78),smoothstep(115.,385.,distanceToEye));
+        gl_FragColor=vec4(c,1.);`}
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

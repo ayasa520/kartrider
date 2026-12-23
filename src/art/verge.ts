@@ -72,6 +72,7 @@ export function roadside(group:T.Group,line:RoadLine,uplands=false){
   const track=line.track.id
   const stadium=track==='china_I04'
   const racing=track==='village_R08'
+  const coast=!uplands&&track==='village_R01'
   const canal=track==='village_I04'
   const ss=line.stations,random=rng(847)
   const details=new Districts(),infrastructure=new Districts()
@@ -176,8 +177,13 @@ export function roadside(group:T.Group,line:RoadLine,uplands=false){
       base.quad(p(offset,-.49),q(offset,-.49),q(offset,-.06),p(offset,-.06),0xcccbc1)
       if(high&&pillar){
         const pivot=p(-x*.52,-3.19)
-        if(!line.world.rayQuery(pivot,new V(0,-48,0),false)){
-          base.block(p(-x*.52,-23.6),1.75,43,2.1,0xbab7ae,a.right)
+        const depth=coast?pivot.y-low+5:48
+        if(!line.world.rayQuery(pivot,new V(0,-depth,0),false)){
+          if(coast){
+            const foot=pivot.clone().setY(pivot.y-depth)
+            base.bar(foot,pivot,2.55,0xbab7ae,3.2)
+            base.block(foot.addScaledVector(up,.7),5.6,1.5,6.5,0x8c9394,a.right)
+          }else base.block(p(-x*.52,-23.6),1.75,43,2.1,0xbab7ae,a.right)
           base.block(p(-x*.52,-3.19),Math.max(x*.82,4),2.64,2.66,0xabaaa8,a.right)
         }
       }

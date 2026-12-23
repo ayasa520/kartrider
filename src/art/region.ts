@@ -12,6 +12,7 @@ import facadesURL from '../../assets/art/facades.webp'
 import canopyURL from '../../assets/art/canopy.webp'
 import {placard} from './verge'
 import {rng,mix} from './mesh'
+import {waterfront} from './waterfront'
 import {Site,lift} from './site'
 import groveURL from '../../assets/art/grove.webp'
 
@@ -66,13 +67,15 @@ function hotel(b:Faces,p:V3,w:number,d:number,h:number,type:number,angle:number)
     b.block(point(w*.24,h+12,0),.53,.54,.53,0xf5442c)
   }
 }
-function pylon(b:Faces,s:Station,scale:number){
+function pylon(b:Faces,s:Station,scale:number,sea:number){
   const w=Math.max(s.left,s.rightWidth)+1.9
   const h=scale*48
   const shell=0xebe5d9,inner=0xb1b3b2
   for(const sign of [1,-1]){
     const p=(x:number,y:number,z=0)=>place(s,x*sign,y,z)
-    b.bar(p(w+2.1,-16),p(w+.4,10),2.23,inner,3.57)
+    const foot=p(w+2.1,0).setY(sea)
+    b.block(lift(foot,1),7.5,2.2,10,0x9a9d99,s.right)
+    b.bar(foot,p(w+.4,10),2.23,inner,3.57)
     b.bar(p(w+.4,10),p(w*.52,h),2.21,shell,3.55)
     b.bar(p(w-.58,9.92,-1.84),p(w*.52-.73,h,-1.84),.29,0xfbb315,.14)
     b.block(p(w*.52,h+.05),2.43,.44,3.83,shell,s.right)
@@ -93,6 +96,7 @@ export function scenery(group:T.Group,line:RoadLine){
   const random=rng(4502+line.stations.length)
   const draw=new Districts(),leaves=new Districts(),canopy=new Districts(),towns=new Districts()
   const coast=line.track.id==='village_R01'
+  const sea=low-5
   const frost=line.track.id.startsWith('ice'),dunes=line.track.id.startsWith('desert')
   const forest=line.track.id.startsWith('forest'),eastAsia=line.track.id.startsWith('china')
   const urban=site.id.startsWith('village')
@@ -116,14 +120,17 @@ export function scenery(group:T.Group,line:RoadLine){
     return site.finish()
   }else if(eastAsia){
     heritage(site)
+  }else if(coast){
+    site.foundations('concrete',0xa2a7a8,2.35)
   }else{
     if(raceway)raceStands(site)
-    site.ground(coast||line.track.id==='village_I04'?'ice':'grass',coast?5:3,2.2,coast?0x377c9b:0xb1b697)
+    site.ground(site.id==='village_I04'?'ice':'grass',3,2.2,0xb1b697)
     site.foundations('stone',0xb1ad9f,10)
   }
   const layout=new Set<number>()
   const free=(p:V3,pad:number)=>line.clear(p,pad)
-  function tree(p:V3,h:number,kind:number,s:Station,angle:number){
+  function tree(p:V3,h:number,kind:number,right:V3,angle:number){
+    if(coast)p.y=low-1
     const other=(Math.sin(p.x*1.32+p.z*.439)+Math.cos(p.z*.201))>-.025&&h>5.9
     const x=kind%2,y=kind>>1
     const tile={l:.5*x+.003,r:.5*x+.497,t:y?.499:.999,b:y?.001:.509}
@@ -131,7 +138,7 @@ export function scenery(group:T.Group,line:RoadLine){
     const mid=p.clone().addScaledVector(up,h*.5)
     const lean=other&&kind===2
     for(let i=0;i<(lean?1:2);i++){
-      const axis=xz(s.right).applyAxisAngle(up,angle+Math.PI*i/2)
+      const axis=xz(right).applyAxisAngle(up,angle+Math.PI*i/2)
       const anchor=lean?mid.clone().addScaledVector(axis,.101*h):mid
       placard(b,anchor,axis.multiplyScalar(h*.754),new V(0,h*.5,0),tile,
         eastAsia?(i?0xe39348:0xffc26c):i?0xb6c3af:frost?0xd7e9ff:0xc9c990)
@@ -139,16 +146,16 @@ export function scenery(group:T.Group,line:RoadLine){
     if(h>5){
       const base=lift(p,-Math.max(6,p.y-low+4))
       const trunk=lift(p,h*(kind===2?.61:.47))
-      if(lean)trunk.addScaledVector(xz(s.right).applyAxisAngle(up,angle),h*.114)
+      if(lean)trunk.addScaledVector(xz(right).applyAxisAngle(up,angle),h*.114)
       draw.at(p).bar(base,trunk,h*(kind===2?.019:.023),0x795739)
     }
   }
   if(coast){
-    for(const m of [92,197])pylon(draw.at(line.at(m).pos),line.at(m),.95)
+    for(const m of [92,197])pylon(draw.at(line.at(m).pos),line.at(m),.95,sea)
     const s=line.stations.findIndex(t=>t.section===32)
     if(s>0)for(const m of [103,252,378]){
       const t=line.at(line.stations[s].m+m)
-      pylon(draw.at(t.pos),t,1.3)
+      pylon(draw.at(t.pos),t,1.3,sea)
     }
   }
   let nextTree=4,skyline=0
@@ -157,7 +164,7 @@ export function scenery(group:T.Group,line:RoadLine){
     if(raceway&&(t.m<226||t.m>line.length-198)||eastAsia&&t.m>1810&&t.m<2480)continue
     const high=t.pos.y-low>7
     const elevated=coast&&(high||t.m>39&&t.m<250)
-    const trees=t.m>nextTree,towers=t.m>=skyline
+    const trees=t.m>nextTree,towers=!coast&&t.m>=skyline
     if(trees)nextTree=t.m+(urban?10:5)+random()*5
     if(towers)skyline=t.m+22+random()*23
     for(const sign of [1,-1]){
@@ -168,16 +175,15 @@ export function scenery(group:T.Group,line:RoadLine){
         const p=outside(urban?3.8+random()*3:4+random()*7,-.64)
         if(free(p,3.35)&&(!dunes||random()<.26)){
           const kind=dunes?2:frost?3:forest?random()<.72?3:0:eastAsia?1:coast?Math.sin(t.m*.051+sign)>.63?0:2:random()>.55?2:1
-          tree(p,kind===3?10+random()*15:kind===2?9.1+random()*6.7:6+random()*7,kind,t,random()*.4+.19)
+          tree(p,kind===3?10+random()*15:kind===2?9.1+random()*6.7:6+random()*7,kind,t.right,random()*.4+.19)
           if(!dunes)for(let j=0;j<(forest?4:2);j++){
             const bush=outside(1.9+random()*8,-.72,random()*11-5.5)
-            if(free(bush,2.25))tree(bush,3+random()*(forest?8:1.98),frost?3:1,t,random())
+            if(free(bush,2.25))tree(bush,3+random()*(forest?8:1.98),frost?3:1,t.right,random())
           }
         }
       }
       if(urban&&towers){
-        const open=coast&&(high||t.m>20&&t.m<280||t.section===12||t.section===13)
-        const chance=open?.19:sign<0?.6:.9
+        const chance=sign<0?.6:.9
         for(let j=0;j<2;j++){
           if(random()>chance)continue
           const dist=j===0?25+random()*23:85+random()*37
@@ -197,10 +203,11 @@ export function scenery(group:T.Group,line:RoadLine){
   }
   if(coast){
     const start=line.stations[0]
-    for(let i=0;i<8;i++){
-      const p=place(start,44+i*11,-2,-20-(i%3)*17)
-      if(free(p,11))hotel(towns.at(p),p,16,17,23+i*3,2,0)
-    }
+    waterfront(site,sea,(p,w,d,h,type)=>{
+      const batch=towns.at(p)
+      batch.block(p,w+5,.4,d+5,0xc3beaf)
+      hotel(batch,p,w,d,h,type,0)
+    },(p,h,kind)=>tree(p,h,kind,east,site.random()*Math.PI))
     const poster=place(start,19.5,4.5,-26)
     const billboard=draw.at(poster)
     billboard.block(poster,13.03,3.62,.35,0x222732,south)
